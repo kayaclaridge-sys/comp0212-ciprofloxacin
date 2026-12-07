@@ -1,0 +1,10 @@
+clear; clc; close all;
+
+pk = readtable('data/pk_targets.csv');
+disp(pk)
+
+tk = readtable('data/CIPCST_clean.csv');
+keep = tk.EVID == 0 & tk.CSTXMIC == 0 & (tk.FSTRAIN == 347 | tk.FSTRAIN == 378);
+tk = tk(keep, :);
+disp(height(tk))
+
