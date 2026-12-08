@@ -1,5 +1,5 @@
 % stream B - sanity checks
-% run from code/: addpath('StreamB'); test_streamB
+% run from the repo root: addpath(genpath('code'), 'tests'); test_streamB
 % prints PASS for each check, stops with an error if one breaks
 
 P = fit_params();
