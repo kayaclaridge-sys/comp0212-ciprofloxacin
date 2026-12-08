@@ -57,3 +57,30 @@ end
 set(gca, 'XScale', 'log'); yline(0, '--', 'HandleVisibility', 'off')
 xlabel('Drug (mg/L)'); ylabel('Net growth rate (per h)')
 legend; title('Fitted kill curves')
+
+%% validation - model lines over the raw data
+% slopes only used first hour so 1-4 h is a real test
+figure
+tiledlayout(1, 2)
+tt = linspace(0, 4, 50);
+
+for s = 1:2
+    nexttile; hold on
+    d = tk(tk.FSTRAIN == strains(s) & tk.TIME <= 4, :);
+    levels = unique(d.CIPXMIC);
+    colours = turbo(numel(levels));
+
+    for i = 1:numel(levels)
+        rows = d.CIPXMIC == levels(i);
+        plot(d.TIME(rows), d.DV(rows), 'o', 'Color', colours(i,:), 'HandleVisibility', 'off')
+
+        start = mean(d.DV(rows & d.TIME == 0));        % avg starting count
+        rate = regoes(pd(s,:), levels(i) * mics(s));   % model rate at this conc
+        plot(tt, start + rate/log(10) * tt, '-', 'Color', colours(i,:), ...
+            'DisplayName', sprintf('%g X MIC', levels(i)))
+    end
+
+    xline(1, ':', 'HandleVisibility', 'off')   % fit window ends here
+    ylim([0 10]); xlabel('Time (h)'); ylabel('log_{10} CFU/mL'); title(names{s})
+end
+legend('Location', 'eastoutside')
