@@ -2,14 +2,14 @@ clear; clc; close all;
 addpath(genpath('code'))
 
 pop = load_population();
+d = load('data/patients.mat');
 fprintf('hes episodes %d (8077), male share %.3f (0.231)\n', sum(pop.bands.episodes), pop.p_male)
-nh = readtable('data/nhanes_adults_crcl.csv');
-fprintf('nhanes adults %d, kept %d (8080), removed %d (61)\n', height(nh), height(pop.nhanes), height(nh) - height(pop.nhanes))
+fprintf('nhanes adults %d, kept %d (8080), removed %d (61)\n', height(d.nhanes), height(pop.nhanes), height(d.nhanes) - height(pop.nhanes))
 fprintf('dose timings %d, late %d (788), on time %d (3763), p_late %.3f\n', ...
     numel(pop.late) + numel(pop.ontime), numel(pop.late), numel(pop.ontime), pop.p_late)
 
 % stickiness from the day-to-day counts
-tr = readtable('data/missed_dose_transitions.csv');
+tr = d.transitions;
 pTM = tr.from_taken_to_missed / (tr.from_taken_to_taken + tr.from_taken_to_missed);
 pMT = tr.from_missed_to_taken / (tr.from_missed_to_taken + tr.from_missed_to_missed);
 fprintf('pTM %.3f, pMT %.3f, rho %.3f (0.55)\n', pTM, pMT, 1 - pTM - pMT)

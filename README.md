@@ -35,6 +35,11 @@ make_figures
 |---|---|---|
 | `pk_targets.csv`, `CIPRO_XR_label_2016.pdf` | CIPRO XR FDA label | US FDA public document |
 | `CIPCST_clean.csv` | E. coli time-kill counts, Zhao et al., Sci Rep 2024, doi:10.1038/s41598-024-61518-0 | CC BY 4.0 |
-| `hes_n10_adult_age_bands.csv`, `hes_n10_sex.csv` | NHS England, Hospital Admitted Patient Care Activity 2024-25, diagnosis N10 | Open Government Licence v3.0 |
-| `nhanes_adults_crcl.csv` | CDC NHANES 2017-March 2020 (demographics, body measures, biochemistry) | public use |
-| `dose_timing_deviation_hours.csv`, `missed_dose_transitions.csv` | electronic pill-bottle monitoring of hydroxyurea, PLOS One 2026, doi:10.1371/journal.pone.0358450 | CC BY 4.0 |
+
+`patients.mat` holds the five patient tables, cleaned from these sources:
+
+| Table | Source | Licence |
+|---|---|---|
+| `bands`, `sex` | NHS England, Hospital Admitted Patient Care Activity 2024-25, diagnosis N10 | Open Government Licence v3.0 |
+| `nhanes` | CDC NHANES 2017-March 2020 (demographics, body measures, biochemistry) | public use |
+| `dev`, `transitions` | electronic pill-bottle monitoring of hydroxyurea, PLOS One 2026, doi:10.1371/journal.pone.0358450 | CC BY 4.0 |
