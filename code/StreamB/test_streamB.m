@@ -74,4 +74,18 @@ simulate(P, struct('micMult', 10), make_doses(0, 500, 'IR'), RandStream('twister
 assert(P.pd.S.zMIC == z, 'simulate changed the caller''s params');
 disp('PASS 9  simulate does not modify params');
 
+%% 10. The patient's own clearance (from Stream C) changes the drug level
+d = make_doses(0:24:144, 1000, 'XR');
+[~, tLo] = simulate(P, struct('CL', 20), d, RandStream('twister', 'Seed', 1));
+[~, tHi] = simulate(P, struct('CL', 60), d, RandStream('twister', 'Seed', 1));
+assert(trapz(tLo.t, tLo.C) > trapz(tHi.t, tHi.C), 'lower CL should give more drug');
+assert(P.pk.CL == pk.CL, 'simulate changed the caller''s CL');
+disp('PASS 10 patient.CL is used (lower clearance -> more drug)');
+
+%% 11. patient.N0 (Stream C's name) sets the starting load, like .Nin
+[~, tA] = simulate(P, struct('N0', 5e6), d, RandStream('twister', 'Seed', 1));
+[~, tB] = simulate(P, struct('Nin', 5e6), d, RandStream('twister', 'Seed', 1));
+assert(isequal(tA.S, tB.S) && tA.S(1) + tA.R(1) + tA.P(1) == 5e6, 'N0 not used');
+disp('PASS 11 patient.N0 sets the starting number of bacteria');
+
 disp('All Stream B sanity checks passed.');
