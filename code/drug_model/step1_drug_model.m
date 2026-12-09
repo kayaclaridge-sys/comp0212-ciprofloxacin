@@ -7,7 +7,7 @@ CL = 41;     % L/h, from AUC = F*dose/CL
 Q  = 15;     % L/h
 V2 = 80;     % L
 
-[t, C] = pk_ir([ka V1 CL Q V2], 500, 12, 14);
+[t, C] = pk_model([ka V1 CL Q V2 0 0], 'IR');   % 500 mg q12h for 1 week, ka1 ka2 unused for IR
 
 figure
 plot(t, C)
