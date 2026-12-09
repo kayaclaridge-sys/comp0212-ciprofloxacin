@@ -59,4 +59,4 @@ Kaya: `drug_model/`. Bo Wen: `infection_model/`, `scan_wP`. Krishnan: `patients/
 |---|---|---|
 | `bands`, `sex` | NHS England, Hospital Admitted Patient Care Activity 2024-25, diagnosis N10 | Open Government Licence v3.0 |
 | `nhanes` | CDC NHANES 2017-March 2020 (demographics, body measures, biochemistry) | public use |
-| `dev`, `transitions` | electronic pill-bottle monitoring of hydroxyurea, PLOS One 2026, doi:10.1371/journal.pone.0358450 | CC BY 4.0 |
+| `dev`, `transitions` | electronic pill-bottle monitoring of hydroxyurea, PLOS One 2026, doi:10.1371/journal.pone.0358450, file S1 | CC BY 4.0 as part of the article (the paper says its full data are available on request) |
