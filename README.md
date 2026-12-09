@@ -19,15 +19,32 @@ figures/            figures (PNG)
 
 ## Running
 
-From the repo root in MATLAB:
+From the repo root in MATLAB (R2025b or later, no toolboxes):
 
 ```matlab
 addpath(genpath('code'), 'tests')
-test_streamB       % infection model checks
-check_stats        % stats checks
-exp1_ir_vs_xr      % main comparison, about 3 minutes
-make_figures
 ```
+
+Then run any script by name. The experiments use 10,000 paired patients (1,000 for `trial_check` and `scan_wP`) with seed 2026 and save a table in `results/`; `make_figures` turns the tables into `figures/`.
+
+| Script | What it does | Saves |
+|---|---|---|
+| `step2_fit_pk`, `step3_kill_curve` | fit the drug-level and kill-curve models (numbers in `fit_params`) | - |
+| `trial_check` | both schedules at perfect adherence, against the CIPRO XR label trial | `trial_check.csv` |
+| `scan_wP` | the persister wake-up rate against the same trial | `scan_wP.csv` |
+| `exp1_ir_vs_xr` | main comparison: IR at adherence 0.813 against XR at 0.937 | `exp1.csv` |
+| `breakeven` | XR adherence from 0.813 to 1 against IR at 0.813 | `breakeven.csv` |
+| `late_doses` | take a late dose or skip it, for each schedule | `late_doses_BID.csv`, `late_doses_QD.csv` |
+| `groups` | the main comparison within sex and age groups | `groups.csv` |
+| `infection_size` | the main comparison at three starting infection sizes | `infection_size.csv` |
+| `sensitivity` | the main comparison with one assumption changed per row | `sensitivity.csv` |
+| `make_figures` | figures from the tables above | `fig_*.png` |
+
+Checks: `test_streamB` (infection model), `check_data`, `check_patients`, `check_doses`, `check_stats`. Each prints its result next to the expected value in brackets.
+
+## Who did what
+
+Kaya: `drug_model/`. Bo Wen: `infection_model/`, `scan_wP`. Krishnan: `patients/`, `stats/`, the other experiments and the checks.
 
 ## Data
 
