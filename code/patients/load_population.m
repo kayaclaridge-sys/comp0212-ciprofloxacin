@@ -21,6 +21,7 @@ pop.rho = 0.55;       % missed-dose stickiness, from d.transitions (check_data)
 pop.days = 12;        % course length
 pop.f_r = 0.44;       % share of clearance done by the kidneys
 pop.crclRef = 125;    % volunteers' crcl, mL/min
+pop.N0 = 3.4e7;       % bacteria at diagnosis, typical (1e5/g x 340 g); [] = random per patient
 
 assert(numel(pop.late) == 788, 'expected 788 late delays');
 assert(numel(pop.ontime) == 3763, 'expected 3763 on-time deviations');

@@ -2,6 +2,7 @@ clear; clc; close all;
 addpath(genpath('code'))
 
 pop = load_population();
+pop.N0 = [];   % check the random draw
 P = fit_params();
 n = 10000;
 

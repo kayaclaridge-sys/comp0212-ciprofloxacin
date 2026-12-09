@@ -8,8 +8,13 @@ n = 10000;   % 200 for a quick debug run
 arms = {'BID', 0.813, Inf; 'QD', 0.937, Inf};
 rows = {'base',           '',        [];
         'rho 0.615',      'rho',     0.615;   % mallayasamy 2019
+        'rho 0',          'rho',     0;       % doses independent
         'f_r 0.75',       'f_r',     0.75;
         'crcl ref 90',    'crclRef', 90;
+        'N0 low 1.9e6',   'N0',      1.9e6;
+        'N0 high 6.0e8',  'N0',      6.0e8;
+        'men only',       'p_male',  1;
+        'women only',     'p_male',  0;
         'wP 0.04',        'wP',      0.04;    % around 0.045 fit, results/scan_wP.csv
         'wP 0.05',        'wP',      0.05};
 

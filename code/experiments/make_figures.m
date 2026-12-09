@@ -37,13 +37,22 @@ for k = 1:2
 end
 exportgraphics(gcf, [F 'fig_late_doses.png'], 'Resolution', 200)
 
-% sensitivity - XR - IR difference per setting
+% XR - IR difference per row, for sensitivity, groups and infection size
 T = readtable([R 'sensitivity.csv']);
+diff_plot(T, T.setting, 'Sensitivity analysis', [F 'fig_sensitivity.png'])
+T = readtable([R 'groups.csv']);
+diff_plot(T, T.group, 'Fixed groups', [F 'fig_groups.png'])
+T = readtable([R 'infection_size.csv']);
+diff_plot(T, compose('N0 = %.2g', T.N0), 'Starting infection size', [F 'fig_infection_size.png'])
+
+function diff_plot(T, labels, ttl, file)
+% one row per setting, top to bottom, 0 = no difference
 figure
 y = height(T):-1:1;
 errorbar(T.diff, y, T.diff - T.diff_lo, T.diff_hi - T.diff, 'horizontal', 'o'); hold on
 xline(0, 'k--')
-yticks(sort(y)); yticklabels(flip(T.setting)); ylim([0.5 height(T)+0.5])
+yticks(sort(y)); yticklabels(flip(labels)); ylim([0.5 height(T)+0.5])
 xlabel('XR - IR failure (percentage points, 95% CI)')
-title('Sensitivity analysis')
-exportgraphics(gcf, [F 'fig_sensitivity.png'], 'Resolution', 200)
+title(ttl)
+exportgraphics(gcf, file, 'Resolution', 200)
+end

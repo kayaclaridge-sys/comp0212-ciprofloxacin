@@ -33,6 +33,7 @@ Phi = @(x) 0.5 * erfc(-x / sqrt(2));
 p = Phi(-2.5) + u(4) * (Phi(2.5) - Phi(-2.5));
 z = -sqrt(2) * erfcinv(2 * p);
 pt.N0 = 10^(5 + 0.5*z) * 340;
+if ~isempty(pop.N0), pt.N0 = pop.N0; end   % fixed size, u(4) still drawn
 
 % u(5) spare
 end
