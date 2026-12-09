@@ -9,13 +9,17 @@ arms = {'BID', 0.813, Inf; 'QD', 0.937, Inf};
 rows = {'base',           '',        [];
         'rho 0.615',      'rho',     0.615;   % mallayasamy 2019
         'f_r 0.75',       'f_r',     0.75;
-        'crcl ref 90',    'crclRef', 90};
+        'crcl ref 90',    'crclRef', 90;
+        'wP 0.04',        'wP',      0.04;    % around 0.045 fit, results/scan_wP.csv
+        'wP 0.05',        'wP',      0.05};
 
 S = table();
 for r = 1:size(rows, 1)
-    pop = pop0;
-    if ~isempty(rows{r,2}), pop.(rows{r,2}) = rows{r,3}; end
-    status = run_pair(arms, n, 2026, pop, P);
+    pop = pop0;  Pr = P;
+    if isempty(rows{r,2})
+    elseif isfield(P.bact, rows{r,2}), Pr.bact.(rows{r,2}) = rows{r,3};   % bacteria params live in P
+    else, pop.(rows{r,2}) = rows{r,3}; end
+    status = run_pair(arms, n, 2026, pop, Pr);
     T = pair_table(status, {'IR', 'XR'});
     S = [S; table(rows(r,1), T.rate(1), T.rate(2), T.diff(2), T.diff_lo(2), T.diff_hi(2), T.p(2), ...
         'VariableNames', {'setting', 'IR_rate', 'XR_rate', 'diff', 'diff_lo', 'diff_hi', 'p'})];
