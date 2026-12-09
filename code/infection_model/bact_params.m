@@ -17,7 +17,7 @@ b.N50 = 1e5;                 % cells, immune half saturation (SA)
 
 % persisters - dormant, no growth, not killed by drug or immune
 b.aP  = 1e-4;                % /h, S -> persister (SA)
-b.wP  = 0.1;                 % /h, persister -> S, ~10 h asleep (SA)
+b.wP  = 0.045;               % /h, persister -> S, ~22 h asleep, fit to cipro xr label table 9 (results/scan_wP.csv), SA 0.04-0.05
 b.fP0 = 1e-3;                % persister fraction at start (SA)
 
 % start and outcome

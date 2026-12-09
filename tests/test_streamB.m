@@ -50,11 +50,13 @@ assert(strcmp(o.status, 'sensitive_failure'), 'untreated patient was %s', o.stat
 disp('PASS 6  untreated -> sensitive_failure');
 
 %% 7 full adherence, kaya's strain, cured on both
+% trial setup (cipro xr label table 9, wP fit): 12-day course, N0 = 3.4e7
+pt = struct('courseEnd_h', 288, 'N0', 3.4e7);
 for seed = 1:5
     rs = RandStream('twister', 'Seed', seed);
-    oi = simulate(P, struct(), make_doses(0:12:156, 500, 'IR'), rs);
+    oi = simulate(P, pt, make_doses(0:12:276, 500, 'IR'), rs);
     rs = RandStream('twister', 'Seed', seed);
-    ox = simulate(P, struct(), make_doses(0:24:144, 1000, 'XR'), rs);
+    ox = simulate(P, pt, make_doses(0:24:264, 1000, 'XR'), rs);
     assert(strcmp(oi.status, 'cured') && strcmp(ox.status, 'cured'), ...
         'seed %d: IR %s, XR %s', seed, oi.status, ox.status);
 end
