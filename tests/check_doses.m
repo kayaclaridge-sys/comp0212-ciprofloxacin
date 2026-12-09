@@ -14,13 +14,23 @@ disp('(0.937: 0.02835 0.42165, 0.813: 0.08415 0.36585)')
 % long chain - share taken and dose-to-dose correlation
 pi = 0.937; pTM = (1-pi)*(1-rho); pMT = pi*(1-rho);
 rs = RandStream('mrg32k3a', 'Seed', 1);
-x = zeros(100000, 1); x(1) = 1;
-u = rand(rs, 100000, 1);
-for k = 2:100000
+nd = 1e6;
+x = zeros(nd, 1); x(1) = 1;
+u = rand(rs, nd, 1);
+for k = 2:nd
     if x(k-1), x(k) = u(k) >= pTM; else, x(k) = u(k) < pMT; end
 end
 r = corrcoef(x(1:end-1), x(2:end));
-fprintf('100000 doses: taken %.3f (0.937 +- 0.003), rho %.3f (0.55 +- 0.01)\n', mean(x), r(1,2))
+fprintf('%d doses: taken %.4f (0.937 +- 0.001), rho %.4f (0.55 +- 0.003)\n', nd, mean(x), r(1,2))
+
+% one-sample t-tests on 100 batches of 10,000 doses (doses are correlated, batches are close to independent)
+B = reshape(x, 1e4, []);
+br = zeros(size(B, 2), 1);
+for b = 1:size(B, 2), c = corrcoef(B(1:end-1,b), B(2:end,b)); br(b) = c(1,2); end
+[lo, hi, p] = t_test(mean(B)', 0.937);
+fprintf('t-test share taken: 95%% CI %.4f to %.4f, p = %.2f (contains 0.937, p > 0.05)\n', lo, hi, p)
+[lo, hi, p] = t_test(br, rho);
+fprintf('t-test rho: 95%% CI %.4f to %.4f, p = %.2f (contains 0.55, p > 0.05)\n', lo, hi, p)
 
 % perfect adherence
 rs = RandStream('mrg32k3a', 'Seed', 1);
@@ -45,4 +55,13 @@ for s = 1:2
     % dose 1 is never late, so leave it out of the late share
     fprintf('%s: taken %.3f (%.3f +- 0.003), late %.3f of taken after dose 1 (0.173), theta 0 = theta inf minus late: %d (1)\n', ...
         sched{s,1}, taken / (n*sched{s,3}), sched{s,4}, late / (taken - n), ok)
+end
+
+function [lo, hi, p] = t_test(y, mu)
+% one-sample t-test, two sided, base matlab only
+n = numel(y); df = n - 1; se = std(y) / sqrt(n);
+t = (mean(y) - mu) / se;
+p = betainc(df / (df + t^2), df/2, 0.5);
+tc = fzero(@(q) betainc(df / (df + q^2), df/2, 0.5) - 0.05, 2);   % t critical value
+lo = mean(y) - tc*se; hi = mean(y) + tc*se;
 end
