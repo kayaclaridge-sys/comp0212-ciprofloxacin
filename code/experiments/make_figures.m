@@ -3,15 +3,25 @@ addpath(genpath('code'))
 R = 'results/';   % tables in
 F = 'figures/';   % pictures out
 
-% experiment 1 - failure rate per arm, wilson 95% interval
+% big text and thick lines, so the figures stay readable when shrunk in the report
+set(groot, 'defaultFigureUnits', 'centimeters', 'defaultFigurePosition', [2 2 16 8], ...
+    'defaultAxesFontSize', 13, 'defaultLegendFontSize', 11, 'defaultTextFontSize', 12, ...
+    'defaultLineLineWidth', 1.5, 'defaultErrorbarLineWidth', 1.5, 'defaultErrorbarMarkerSize', 7)
+
+% experiment 1 - failures split into both regimens / this regimen only, wilson 95% interval on the total
 T = readtable([R 'exp1.csv']);
-figure
-bar(T.rate); hold on
-errorbar(1:2, T.rate, T.rate - T.rate_lo, T.rate_hi - T.rate, 'k.')
-xticklabels({'IR 500 mg q12h, \pi = 0.813', 'XR 1000 mg q24h, \pi = 0.937'})
-ylabel('Treatment failure (%)')
-title(sprintf('Experiment 1, n = %d paired patients', T.n(1)))
-exportgraphics(gcf, [F 'fig_exp1.png'], 'Resolution', 200)
+n = T.n(1);
+both = (T.failures(1) - T.n10(2)) / n * 100;   % failed on IR and XR
+only = [T.n10(2); T.n01(2)] / n * 100;         % failed on IR only, XR only
+figure('Units', 'centimeters', 'Position', [2 2 16 6])
+barh([1 2], [both both; only'].', 'stacked'); hold on
+errorbar(T.rate, [1 2], T.rate - T.rate_lo, T.rate_hi - T.rate, 'horizontal', 'k.')
+text(T.rate_hi + 0.3, [1 2], compose('%.1f%%', T.rate))
+set(gca, 'YDir', 'reverse'); yticks([1 2])
+yticklabels({'IR, \pi = 0.813', 'XR, \pi = 0.937'})
+xlim([0 18]); xlabel('Treatment failure (% of patients, 95% CI)')
+legend('failed on both', 'failed on this one only', 'Location', 'northoutside', 'Orientation', 'horizontal')
+exportgraphics(gcf, [F 'fig_exp1.png'], 'Resolution', 300)
 
 % break-even - XR failure against XR adherence, IR as a band
 T = readtable([R 'breakeven.csv']);
@@ -27,32 +37,58 @@ exportgraphics(gcf, [F 'fig_breakeven.png'], 'Resolution', 200)
 % experiment 2 - failure against late-dose cut-off theta
 figure
 s = {'BID', 'QD'};
+name = {'IR, twice a day', 'XR, once a day'};
 for k = 1:2
     T = readtable([R 'late_doses_' s{k} '.csv']);
     subplot(1, 2, k)
     errorbar(1:height(T), T.rate, T.rate - T.rate_lo, T.rate_hi - T.rate, 'o')
-    xticks(1:height(T)); xticklabels(string(T.theta)); xlim([0.5 height(T)+0.5])
-    xlabel('\theta, take a late dose if less than \theta h late'); ylabel('Treatment failure (%)')
-    title(s{k})
+    lbl = string(T.theta); lbl(isinf(T.theta)) = "\infty";
+    xticks(1:height(T)); xticklabels(lbl); xlim([0.5 height(T)+0.5])
+    xlabel('late-dose cut-off \theta (h)'); ylabel('Treatment failure (%)')
+    title(name{k})
 end
 exportgraphics(gcf, [F 'fig_late_doses.png'], 'Resolution', 200)
 
 % XR - IR difference per row, for sensitivity, groups and infection size
 T = readtable([R 'sensitivity.csv']);
-diff_plot(T, T.setting, 'Sensitivity analysis', [F 'fig_sensitivity.png'])
+names = containers.Map( ...
+    {'base', 'rho 0.615', 'rho 0', 'f_r 0.75', 'crcl ref 90', 'N0 low 1.9e6', 'N0 high 6.0e8', ...
+     'men only', 'women only', 'wP 0.04', 'wP 0.05'}, ...
+    {'Base case', 'Stickiness \rho = 0.615 (second study)', 'No stickiness, \rho = 0 (misses scattered)', ...
+     'Kidneys'' share of clearance f_r = 0.75', 'Volunteers'' kidney function CrCl_{ref} = 90 mL/min', ...
+     'Smaller infection, N_0 = 1.9\times10^6', 'Larger infection, N_0 = 6.0\times10^8', 'Men only', 'Women only', ...
+     'Persisters wake slower, w_P = 0.04 h^{-1}', 'Persisters wake faster, w_P = 0.05 h^{-1}'});
+diff_plot(T, cellfun(@(s) names(s), T.setting, 'UniformOutput', false), '', [F 'fig_sensitivity.png'], true)
 T = readtable([R 'groups.csv']);
 diff_plot(T, T.group, 'Fixed groups', [F 'fig_groups.png'])
 T = readtable([R 'infection_size.csv']);
 diff_plot(T, compose('N0 = %.2g', T.N0), 'Starting infection size', [F 'fig_infection_size.png'])
 
-function diff_plot(T, labels, ttl, file)
+function diff_plot(T, labels, ttl, file, band)
 % one row per setting, top to bottom, 0 = no difference
-figure
+% band = shade the first row's 95% CI so the other rows can be compared with it
+if nargin < 5, band = false; end
+figure('Position', [2 2 16 + 10*band, 8 + 4*band])
 y = height(T):-1:1;
-errorbar(T.diff, y, T.diff - T.diff_lo, T.diff_hi - T.diff, 'horizontal', 'o'); hold on
+hold on
+if band
+    fill([T.diff_lo(1) T.diff_hi(1) T.diff_hi(1) T.diff_lo(1)], [0.5 0.5 height(T)+0.5 height(T)+0.5], ...
+        [0.14 0.34 0.77], 'FaceAlpha', 0.12, 'EdgeColor', 'none')
+end
+up = T.diff > 0;   % rows where IR fails less, drawn in orange
+errorbar(T.diff(~up), y(~up), T.diff(~up) - T.diff_lo(~up), T.diff_hi(~up) - T.diff(~up), 'horizontal', 'o', ...
+    'Color', [0.14 0.34 0.77], 'MarkerFaceColor', [0.14 0.34 0.77])
+if any(up)
+    errorbar(T.diff(up), y(up), T.diff(up) - T.diff_lo(up), T.diff_hi(up) - T.diff(up), 'horizontal', 'o', ...
+        'Color', [0.85 0.47 0.17], 'MarkerFaceColor', [0.85 0.47 0.17])
+end
 xline(0, 'k--')
-yticks(sort(y)); yticklabels(flip(labels)); ylim([0.5 height(T)+0.5])
+yticks(sort(y)); yticklabels(flip(labels)); ylim([0.5 height(T)+0.5]); grid on; box on
 xlabel('XR - IR failure (percentage points, 95% CI)')
-title(ttl)
-exportgraphics(gcf, file, 'Resolution', 200)
+if band
+    xlim([-9 2]); xticks(-9:2)
+    xlabel('XR - IR failure (percentage points, 95% CI)   \leftarrow XR fails less  |  IR fails less \rightarrow')
+end
+if ~isempty(ttl), title(ttl); end
+exportgraphics(gcf, file, 'Resolution', 300)
 end
