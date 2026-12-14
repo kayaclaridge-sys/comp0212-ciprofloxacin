@@ -38,6 +38,7 @@ Then run any script by name. The experiments use 10,000 paired patients (1,000 f
 | `groups` | the main comparison within sex and age groups | `groups.csv` |
 | `infection_size` | the main comparison at three starting infection sizes | `infection_size.csv` |
 | `sensitivity` | the main comparison with one assumption changed per row | `sensitivity.csv` |
+| `simplify` | the main comparison with one part of the model removed (resistant strain, crowding limit, late doses) | `simplify.csv` |
 | `make_figures` | figures from the tables above | `fig_*.png` |
 
 Checks: `test_streamB` (infection model), `check_data`, `check_patients`, `check_doses`, `check_stats`. Each prints its result next to the expected value in brackets.
