@@ -65,6 +65,20 @@ diff_plot(T, T.group, 'Fixed groups', [F 'fig_groups.png'])
 T = readtable([R 'infection_size.csv']);
 diff_plot(T, compose('N0 = %.2g', T.N0), 'Starting infection size', [F 'fig_infection_size.png'])
 
+% drug model figures - kaya's fitting scripts redraw them at about the size they appear in the report
+% (fig_1cpt is not redrawn here: the one-compartment code behind it is not in the repo)
+set(groot, 'defaultFigurePosition', [2 2 9 8], 'defaultAxesFontSize', 11, 'defaultLegendFontSize', 9)
+step2_fit_pk       % clears the workspace, so paths are written out below
+exportgraphics(gcf, 'figures/fig_pk_fit.png', 'Resolution', 300)
+step3_kill_curve   % three figures: first-hour rates, fitted curves, validation
+exportgraphics(figure(1), 'figures/fig_kill_rates.png', 'Resolution', 300)
+exportgraphics(figure(2), 'figures/fig_kill_fit.png', 'Resolution', 300)
+f = figure(3);
+f.Position = [2 2 15 11];   % wider, it is shown larger in the report
+set(findobj(f, 'Type', 'line', 'Marker', 'o'), 'LineWidth', 0.5)   % thin circles, many overlap
+f.Position; drawnow; pause(1)   % let the resize finish before exporting
+exportgraphics(f, 'figures/fig_kill_validation.png', 'Resolution', 300)
+
 function diff_plot(T, labels, ttl, file, band)
 % one row per setting, top to bottom, 0 = no difference
 % band = shade the first row's 95% CI so the other rows can be compared with it
